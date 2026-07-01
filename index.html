@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máy Tập Morse - Tíc Te</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 412px;
+            height: 94vh;
+            max-height: 800px;
+            background-color: #1e1e1e;
+            border: 3px solid #333;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background-color: #292929;
+            border-bottom: 2px solid #333;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #00ff88;
+            border-bottom: 3px solid #00ff88;
+            background-color: #222;
+        }
+
+        .workspace {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .target-box {
+            text-align: center;
+            width: 100%;
+        }
+
+        .target-title {
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .target-char {
+            font-size: 2.2rem; /* Thu nhỏ một chút để vừa các cụm từ dài */
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.2);
+            word-wrap: break-word;
+            padding: 0 10px;
+        }
+
+        /* Khung hướng dẫn từ hiện tại cần gõ */
+        .current-word-guide {
+            font-size: 1.1rem;
+            color: #00ff88;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .target-hint {
+            font-size: 1.1rem;
+            color: #ff9f43;
+            letter-spacing: 2px;
+            min-height: 25px;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .audio-play-btn {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.2s;
+        }
+
+        .input-display-box {
+            width: 100%;
+            background-color: #151515;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .current-morse {
+            font-size: 1.8rem;
+            color: #ffcc00;
+            letter-spacing: 4px;
+            min-height: 35px;
+            word-wrap: break-word;
+        }
+
+        .feedback-message {
+            font-size: 1rem;
+            font-weight: bold;
+            min-height: 24px;
+            margin-top: 5px;
+        }
+        .correct { color: #2ecc71; }
+        .wrong { color: #e74c3c; }
+
+        .tap-button {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #b32d2e, #e74c3c);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 6px #962526;
+            transition: 0.05s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tap-button.pressing {
+            box-shadow: 0 2px #962526;
+            transform: translateY(4px);
+            background: linear-gradient(135deg, #822021, #b32d2e);
+        }
+
+        .tap-hint {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            font-weight: normal;
+        }
+
+        .word-controls {
+            display: flex;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 12px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+        }
+        .space-btn { background-color: #2c3e50; color: #fff; }
+        .check-btn { background-color: #2ecc71; color: #111; }
+
+        .action-group {
+            display: flex;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            background-color: #333;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .action-btn:active { background-color: #444; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="changeMode('char')">BẢNG CHỮ CÁI</button>
+            <button class="tab-btn" onclick="changeMode('word')">TỪ NGỮ</button>
+        </div>
+
+        <div class="workspace">
+            <div class="target-box">
+                <div class="target-title" id="mode-title">CẦN GÕ CHỮ</div>
+                <div class="target-char" id="target-display">A</div>
+                <div class="current-word-guide" id="word-guide"></div>
+                <div class="target-hint" id="target-hint"></div>
+                <button class="audio-play-btn" id="audio-btn" onclick="playAudioSample()">🔊 Nghe âm mẫu</button>
+            </div>
+
+            <div class="input-display-box">
+                <div class="current-morse" id="morse-output"></div>
+                <div class="feedback-message" id="feedback"></div>
+            </div>
+
+            <div class="word-controls" id="word-panel" style="display: none;">
+                <button class="control-btn space-btn" onclick="addSpaceBetweenLetters()">⎵ Cách kí tự</button>
+                <button class="control-btn check-btn" onclick="checkWordMode()">✔️ Hoàn Thành Từ</button>
+            </div>
+
+            <button class="tap-button" id="tap-zone">
+                📻 NHẤN GIỮ ĐỂ PHÁT TIẾNG
+                <span class="tap-hint">Chạm nhanh = • | Giữ lâu = —</span>
+            </button>
+
+            <div class="action-group">
+                <button class="action-btn" onclick="clearCurrentInput()">Xóa đang gõ</button>
+                <button class="action-btn" onclick="nextQuestion()">Đổi câu khác</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="morse-master-audio">
+        <source src="New_Project (3).mp3" type="audio/mp4">
+    </audio>
+
+    <script>
+        const morseAlphabet = {
+            'A': '•—',    'B': '—•••',  'C': '—•—•',  'D': '—••',
+            'E': '•',     'F': '••—•',  'G': '——•',   'H': '••••',
+            'I': '••',    'J': '•———',  'K': '—•—',   'L': '•—••',
+            'M': '——',    'N': '—•',    'O': '———',   'P': '•——•',
+            'Q': '——•—',  'R': '•—•',   'S': '•••',   'T': '—',
+            'U': '••—',   'V': '•••—',  'W': '•——',   'X': '—••—',
+            'Y': '—•——',  'Z': '——••',
+            '1': '•————', '2': '••———', '3': '•••——', '4': '••••—', '5': '•••••',
+            '6': '—••••', '7': '——•••', '8': '———••', '9': '————•', '0': '—————'
+        };
+
+        const audioTimeMap = {
+            'A': {start: 0.6, duration: 1.0},   'B': {start: 2.3, duration: 1.5},
+            'C': {start: 4.6, duration: 1.7},   'D': {start: 7.1, duration: 1.3},
+            'E': {start: 9.3, duration: 0.8},   'F': {start: 11.2, duration: 1.5},
+            'G': {start: 13.5, duration: 1.5},  'H': {start: 15.8, duration: 1.2},
+            'I': {start: 18.0, duration: 1.0},  'J': {start: 20.0, duration: 1.8},
+            'K': {start: 22.8, duration: 1.5},  'L': {start: 25.1, duration: 1.5},
+            'M': {start: 27.5, duration: 1.3},  'N': {start: 29.8, duration: 1.0},
+            'O': {start: 31.8, duration: 1.8},  'P': {start: 34.6, duration: 1.7},
+            'Q': {start: 37.1, duration: 2.0},  'R': {start: 40.0, duration: 1.3},
+            'S': {start: 42.4, duration: 1.1},  'T': {start: 44.4, duration: 0.8},
+            'U': {start: 46.2, duration: 1.2},  'V': {start: 48.4, duration: 1.5},
+            'W': {start: 50.8, duration: 1.5},  'X': {start: 53.2, duration: 1.7},
+            'Y': {start: 55.8, duration: 1.9},  'Z': {start: 58.5, duration: 1.6},
+            '1': {start: 61.1, duration: 2.1},  '2': {start: 64.3, duration: 2.0},
+            '3': {start: 67.3, duration: 1.8},  '4': {start: 70.3, duration: 1.8},
+            '5': {start: 73.2, duration: 1.5},  '6': {start: 75.8, duration: 1.8},
+            '7': {start: 78.6, duration: 1.9},  '8': {start: 81.6, duration: 2.0},
+            '9': {start: 84.7, duration: 2.0},  '0': {start: 87.7, duration: 2.2}
+        };
+
+        // Danh sách từ vựng mới cập nhật của bạn
+        const sampleWords = [
+            "KIM DDOONGF", "CAPYBARA", "TIEENF PHONG", "VIEETJ NAM", 
+            "SAWNX SANGF", "HANHF QUAAN", "MAATJ THUW", 
+            "DDAIJ VIEETJ SUWR KYS TOANF THUW", "MORSE", "SINGER", 
+            "HELPFUL", "UNIVERSITY", "HOCJ SINH", "BEEF", "PIANO", 
+            "QUOOCS KHANHS 2 THANGS 9"
+        ];
+
+        let currentMode = 'char';
+        let fullTargetString = ''; // Nguyên văn chuỗi dài (Ví dụ: "KIM DDOONGF")
+        let subWordsArray = [];    // Mảng tách nhỏ ra từng từ độc lập ["KIM", "DDOONGF"]
+        let currentSubWordIndex = 0; // Vị trí từ hiện tại đang phải gõ
+        let currentTarget = '';    // Kí tự đơn hoặc từ đơn đang làm mốc check
+        let currentMorseInput = ''; 
+        let isLockInput = false; 
+
+        let pressStartTime = 0;
+        const DASH_THRESHOLD = 200; 
+
+        let audioCtx = null;
+        let oscillator = null;
+        let gainNode = null;
+
+        function startTone() {
+            if (isLockInput) return;
+            if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+            if (oscillator) { stopTone(); }
+            oscillator = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(700, audioCtx.currentTime);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            oscillator.start();
+        }
+
+        function stopTone() {
+            if (oscillator) {
+                try { oscillator.stop(); oscillator.disconnect(); } catch(e) {}
+                oscillator = null;
+            }
+        }
+
+        function playAudioSample() {
+            if (isLockInput) return;
+            const masterAudio = document.getElementById('morse-master-audio');
+            let charToPlay = currentTarget;
+            
+            if (currentMode === 'word') {
+                // Lấy chữ cái đầu tiên của từ đang gõ dở làm âm mẫu gợi ý
+                charToPlay = currentTarget[0];
+            }
+
+            const timing = audioTimeMap[charToPlay];
+            if (timing) {
+                masterAudio.pause();
+                masterAudio.currentTime = timing.start;
+                masterAudio.play();
+                setTimeout(() => { masterAudio.pause(); }, timing.duration * 1000);
+            }
+        }
+
+        const tapZone = document.getElementById('tap-zone');
+        tapZone.addEventListener('mousedown', startPress);
+        tapZone.addEventListener('touchstart', (e) => { e.preventDefault(); startPress(); });
+        window.addEventListener('mouseup', endPress);
+        tapZone.addEventListener('touchend', (e) => { e.preventDefault(); endPress(); });
+
+        function startPress() {
+            if (isLockInput || tapZone.classList.contains('pressing')) return;
+            pressStartTime = Date.now();
+            tapZone.classList.add('pressing');
+            startTone();
+        }
+
+        function endPress() {
+            if (!tapZone.classList.contains('pressing')) return;
+            stopTone();
+            tapZone.classList.remove('pressing');
+            
+            const pressDuration = Date.now() - pressStartTime;
+            if (pressDuration >= DASH_THRESHOLD) { currentMorseInput += '—'; } 
+            else { currentMorseInput += '•'; }
+
+            updateDisplay();
+
+            if (currentMode === 'char') {
+                checkCharacterModeImmediate();
+            } else {
+                checkWordLetterImmediate();
+            }
+        }
+
+        function addSpaceBetweenLetters() {
+            if (isLockInput || currentMorseInput === '' || currentMorseInput.endsWith(' ')) return;
+            currentMorseInput += ' ';
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            document.getElementById('morse-output').innerText = currentMorseInput;
+        }
+
+        // --- KIỂM TRA SAI NGAY LẬP TỨC (TAB BẢNG CHỮ CÁI) ---
+        function checkCharacterModeImmediate() {
+            const feedback = document.getElementById('feedback');
+            const hintBox = document.getElementById('target-hint');
+            const expectedMorse = morseAlphabet[currentTarget];
+
+            if (!expectedMorse.startsWith(currentMorseInput)) {
+                isLockInput = true;
+                feedback.className = "feedback-message wrong";
+                feedback.innerText = "❌ Sai rồi! Nhìn mã đúng ở dưới để gõ lại.";
+                hintBox.innerText = `Mã đúng của ${currentTarget}: ${expectedMorse}`;
+                
+                setTimeout(() => {
+                    currentMorseInput = '';
+                    feedback.innerText = '';
+                    isLockInput = false;
+                    updateDisplay();
+                }, 2000);
+                return;
+            }
+
+            if (currentMorseInput === expectedMorse) {
+                feedback.className = "feedback-message correct";
+                feedback.innerText = "🎉 CHÍNH XÁC!";
+                hintBox.innerText = "";
+                isLockInput = true;
+                setTimeout(() => {
+                    isLockInput = false;
+                    nextQuestion();
+                }, 800);
+            }
+        }
+
+        // --- KIỂM TRA SAI NGAY LẬP TỨC TRONG KHI GÕ CHỮ (TAB TỪ NGỮ) ---
+        function checkWordLetterImmediate() {
+            const feedback = document.getElementById('feedback');
+            let splitInputs = currentMorseInput.trim().split(' ');
+            
+            for (let i = 0; i < splitInputs.length; i++) {
+                let currentPart = splitInputs[i];
+                let targetLetter = currentTarget[i];
+
+                if (!targetLetter) {
+                    triggerWordError();
+                    return;
+                }
+
+                let expectedLetterMorse = morseAlphabet[targetLetter];
+
+                if (i === splitInputs.length - 1) {
+                    if (!expectedLetterMorse.startsWith(currentPart)) {
+                        triggerWordError();
+                        return;
+                    }
+                } else {
+                    if (currentPart !== expectedLetterMorse) {
+                        triggerWordError();
+                        return;
+                    }
+                }
+            }
+        }
+
+        function triggerWordError() {
+            const feedback = document.getElementById('feedback');
+            const hintBox = document.getElementById('target-hint');
+            isLockInput = true;
+
+            feedback.className = "feedback-message wrong";
+            feedback.innerText = `❌ Sai rồi! Bạn gõ sai cấu trúc mã Morse của từ "${currentTarget}".`;
+            
+            let correctMorseChain = currentTarget.split('').map(c => morseAlphabet[c] || ' / ').join(' ');
+            hintBox.innerText = `Mã đúng của từ [ ${currentTarget} ]: ${correctMorseChain}`;
+
+            setTimeout(() => {
+                currentMorseInput = '';
+                feedback.innerText = '';
+                isLockInput = false;
+                updateDisplay();
+                refreshWordGuide();
+            }, 2500);
+        }
+
+        // --- BẤM NÚT HOÀN THÀNH TỪ ---
+        function checkWordMode() {
+            if (isLockInput) return;
+            const feedback = document.getElementById('feedback');
+            let splitInputs = currentMorseInput.trim().split(' ');
+
+            if (splitInputs.length < currentTarget.length) {
+                feedback.className = "feedback-message wrong";
+                feedback.innerText = `❌ Bạn chưa gõ xong hết các chữ cái của từ "${currentTarget}"!`;
+                return;
+            }
+
+            feedback.className = "feedback-message correct";
+            document.getElementById('target-hint').innerText = "";
+            isLockInput = true;
+
+            // Nếu từ hiện hành gõ đúng và là từ cuối cùng của cụm từ
+            if (currentSubWordIndex === subWordsArray.length - 1) {
+                feedback.innerText = `🎉 XUẤT SẮC! Hoàn thành trọn vẹn cụm từ: "${fullTargetString}".`;
+                setTimeout(() => {
+                    isLockInput = false;
+                    nextQuestion();
+                }, 2000);
+            } else {
+                // Chuyển sang từ kế tiếp trong cụm
+                feedback.innerText = `🎉 ĐÚNG! Đã hoàn thành từ "${currentTarget}".`;
+                currentSubWordIndex++;
+                currentTarget = subWordsArray[currentSubWordIndex];
+                currentMorseInput = '';
+                setTimeout(() => {
+                    feedback.innerText = '';
+                    isLockInput = false;
+                    updateDisplay();
+                    refreshWordGuide();
+                }, 1500);
+            }
+        }
+
+        // --- ĐỔI CHẾ ĐỘ CHƠI ---
+        function changeMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const wordPanel = document.getElementById('word-panel');
+            const wordGuide = document.getElementById('word-guide');
+            
+            if(mode === 'char') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('mode-title').innerText = "CẦN GÕ CHỮ / SỐ";
+                wordPanel.style.display = "none";
+                wordGuide.innerText = "";
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('mode-title').innerText = "CẦN GÕ CỤM TỪ NGỮ";
+                wordPanel.style.display = "flex";
+            }
+            nextQuestion();
+        }
+
+        // --- LÀM MỚI CÂU HỎI ---
+        function nextQuestion() {
+            currentMorseInput = '';
+            document.getElementById('feedback').innerText = '';
+            document.getElementById('target-hint').innerText = '';
+            updateDisplay();
+            
+            if (currentMode === 'char') {
+                const keys = Object.keys(morseAlphabet);
+                currentTarget = keys[Math.floor(Math.random() * keys.length)];
+                document.getElementById('target-display').innerText = currentTarget;
+                document.getElementById('word-guide').innerText = "";
+            } else {
+                // Chọn một cụm từ ngẫu nhiên trong danh sách của bạn
+                fullTargetString = sampleWords[Math.floor(Math.random() * sampleWords.length)].toUpperCase();
+                document.getElementById('target-display').innerText = fullTargetString;
+                
+                // Tách cụm từ thành mảng các từ đơn bằng dấu cách
+                subWordsArray = fullTargetString.split(' ');
+                currentSubWordIndex = 0;
+                currentTarget = subWordsArray[currentSubWordIndex];
+                
+                refreshWordGuide();
+            }
+        }
+
+        // Cập nhật dòng trạng thái hướng dẫn gõ từ nào
+        function refreshWordGuide() {
+            const guide = document.getElementById('word-guide');
+            guide.innerText = `👉 Hãy gõ từ: "${currentTarget}"`;
+        }
+
+        function clearCurrentInput() {
+            if (isLockInput) return;
+            currentMorseInput = '';
+            document.getElementById('feedback').innerText = '';
+            updateDisplay();
+        }
+
+        changeMode('char'); // Mặc định chạy bảng chữ cái trước
+    </script>
+</body>
+</html>
